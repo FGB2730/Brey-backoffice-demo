@@ -1,0 +1,194 @@
+@layer theme, base, clerk, components, utilities;
+/* BREY Finance — official brand palette (brey.finance)
+   - primary navy (deep indigo)
+   - slate accent
+   - white background
+   - heading: Montserrat, body: Open Sans
+   Logo: Brazilian-flag hexagon "B" (see /src/assets/brey-logo.png). */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --panel-alt: #f3f4f8;
+  --border: #e3e5ed;
+  --border-strong: #c9ccd8;
+  --text: #0c0a09;
+  --muted: #586174;
+  --brand: #181650;
+  --brand-strong: #0f0e3a;
+  --brand-fg: #ffffff;
+  --accent: #586174;
+  --accent-strong: #3f4759;
+  --accent-fg: #ffffff;
+  --good: #0f6b3a;
+  --warn: #a85b00;
+  --bad: #9b1c1c;
+  --info: #181650;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --heading: "Montserrat", "Open Sans", system-ui, -apple-system, sans-serif;
+  --body: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(24, 22, 80, 0.04);
+}
+.panel-pad { padding: 14px 16px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 8px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border-strong);
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  font-family: var(--body);
+  text-decoration: none; transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.btn:hover { background: var(--panel-alt); border-color: var(--brand); color: var(--brand); }
+.btn-primary {
+  background: var(--brand); color: var(--brand-fg); border-color: var(--brand);
+}
+.btn-primary:hover { background: var(--brand-strong); border-color: var(--brand-strong); color: var(--brand-fg); }
+.btn-accent {
+  background: var(--accent); color: var(--accent-fg); border-color: var(--accent);
+}
+.btn-accent:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-fg); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.input, .select {
+  padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px;
+  background: #fff; font-size: 13px; min-width: 0; color: var(--text);
+  font-family: var(--body);
+}
+.input:focus, .select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; border: 1px solid transparent;
+  line-height: 1.4; letter-spacing: 0.01em;
+}
+.tag-included { background: #e6f1ea; color: var(--good); border-color: #b9dcc5; }
+.tag-excluded { background: #fbe6e6; color: var(--bad); border-color: #e6b3b3; }
+.tag-warn { background: #fff4e0; color: var(--warn); border-color: #f0d094; }
+.tag-info { background: #e6e5f1; color: var(--brand); border-color: #c0bedf; }
+.tag-muted { background: #ecedf1; color: var(--muted); border-color: #d3d6df; }
+.tag-brand { background: #e6e5f1; color: var(--brand); border-color: #c0bedf; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th, table.data td {
+  padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left;
+}
+table.data th {
+  background: var(--panel-alt); font-weight: 600; color: var(--muted);
+  text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--heading);
+}
+table.data tbody tr:hover { background: var(--panel-alt); }
+table.data td.num, table.data th.num { text-align: right; font-family: var(--mono); }
+
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
+.kv .k { color: var(--muted); }
+.kv .v { font-family: var(--mono); text-align: right; }
+
+.h1 {
+  font-family: var(--heading);
+  font-size: 22px; font-weight: 700; margin: 0;
+  letter-spacing: -0.01em; color: var(--brand);
+}
+.h2 {
+  font-family: var(--heading);
+  font-size: 11px; font-weight: 700; margin: 0; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.muted { color: var(--muted); }
+
+.banner {
+  padding: 10px 14px; border-radius: 8px; font-size: 12.5px;
+  background: #fff4e0; border: 1px solid #f0d094; color: #6a4400;
+}
+.banner-info {
+  background: #eef0f8; border: 1px solid #c9ccdf; color: var(--brand);
+}
+.banner-brand {
+  background: linear-gradient(180deg, #f6f7ff 0%, #e8e9f6 100%);
+  border: 1px solid #c9ccdf; color: var(--brand);
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #181650 0%, #0f0e3a 100%);
+  color: #e6e7f1;
+}
+.sidebar a {
+  display: block; padding: 9px 12px; border-radius: 6px;
+  color: #c8caDC; text-decoration: none; font-size: 13px; font-weight: 500;
+  font-family: var(--body);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.sidebar a:hover { background: rgba(255,255,255,0.07); color: #ffffff; }
+.sidebar a.active {
+  background: rgba(255,255,255,0.12); color: #ffffff;
+  box-shadow: inset 3px 0 0 #ffffff;
+}
+.sidebar .sb-label {
+  font-family: var(--heading);
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #9697b8; margin-bottom: 6px; display: block;
+}
+.sidebar .sb-select {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: #fff;
+}
+.sidebar .sb-select option { color: var(--text); background: #fff; }
+.sidebar .sb-divider {
+  height: 1px; background: rgba(255,255,255,0.10); margin: 14px 0;
+}
+
+.brand-mark {
+  display: flex; align-items: center; gap: 10px;
+}
+.brand-mark img {
+  width: 36px; height: 36px; object-fit: contain;
+  display: block;
+}
+.brand-word {
+  font-family: var(--heading);
+  font-weight: 700; letter-spacing: 0.18em; color: #ffffff; font-size: 18px;
+}
+.brand-tagline {
+  font-family: var(--heading);
+  font-size: 9.5px; color: #9697b8;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.empty-state {
+  padding: 28px 22px; text-align: left;
+  border-radius: 10px; border: 1px dashed var(--border-strong);
+  background: var(--panel);
+}
+
+/* Hide Clerk's "Último uso / Last used" badge on social buttons — it overflows
+   the card bounds and breaks the sign-in layout. Scoped to the auth cards so it
+   never hides legitimate Clerk badges elsewhere in the app. */
+.clerk-auth-card .cl-badge,
+.clerk-auth-card [class*="cl-badge"] { display: none !important; }

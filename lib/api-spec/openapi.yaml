@@ -1,0 +1,547 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: BREY Backoffice & Cotization Engine API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: calendar
+  - name: opening-balances
+  - name: events
+  - name: prices
+  - name: trades
+  - name: closings
+  - name: cota
+  - name: nav
+  - name: allocations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /business-days:
+    post:
+      operationId: upsertBusinessDays
+      tags: [calendar]
+      summary: Bulk-upsert business calendar entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entries]
+              properties:
+                entries:
+                  type: array
+                  items: { $ref: "#/components/schemas/BusinessDayEntry" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count]
+                properties:
+                  count: { type: integer }
+    get:
+      operationId: listBusinessDays
+      tags: [calendar]
+      parameters:
+        - in: query
+          name: from
+          schema: { $ref: "#/components/schemas/BusinessDate" }
+        - in: query
+          name: to
+          schema: { $ref: "#/components/schemas/BusinessDate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BusinessDayEntry" }
+
+  /opening-balances:
+    post:
+      operationId: loadOpeningBalances
+      tags: [opening-balances]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OpeningBalanceInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpeningBalance" }
+
+  /events:
+    post:
+      operationId: registerEvent
+      tags: [events]
+      summary: Manually register o FX Partner event (investment or redemption)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FxPartnerEvent" }
+        "409":
+          description: Duplicate external_event_id or transaction_id
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    get:
+      operationId: listEvents
+      tags: [events]
+      parameters:
+        - in: query
+          name: productId
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FxPartnerEvent" }
+
+  /prices:
+    post:
+      operationId: setAssetPrice
+      tags: [prices]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PriceInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AssetPrice" }
+
+  /trades:
+    post:
+      operationId: registerTrade
+      tags: [trades]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TradeInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Trade" }
+
+  /closings/run:
+    post:
+      operationId: runClosing
+      tags: [closings]
+      summary: Run a closing for the given business date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RunClosingInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClosingResult" }
+        "409":
+          description: Blocked by validation gates
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClosingBlockedResponse" }
+
+  /closings/{businessDate}:
+    get:
+      operationId: getClosing
+      tags: [closings]
+      parameters:
+        - in: path
+          name: businessDate
+          required: true
+          schema: { $ref: "#/components/schemas/BusinessDate" }
+        - in: query
+          name: productId
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClosingResult" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /cota-history:
+    get:
+      operationId: listCotaHistory
+      tags: [cota]
+      parameters:
+        - in: query
+          name: productId
+          schema: { type: string }
+        - in: query
+          name: from
+          schema: { $ref: "#/components/schemas/BusinessDate" }
+        - in: query
+          name: to
+          schema: { $ref: "#/components/schemas/BusinessDate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CotaHistoryEntry" }
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        code: { type: string }
+        details: { type: object, additionalProperties: true }
+
+    Decimal:
+      type: string
+      description: Arbitrary-precision decimal serialized as a string (no scientific notation).
+      pattern: "^-?\\d+(\\.\\d+)?$"
+      example: "1.00000000"
+
+    BusinessDate:
+      type: string
+      description: Business date in YYYY-MM-DD (Brasília time).
+      pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+      example: "2025-01-02"
+
+    BusinessDayEntry:
+      type: object
+      required: [date, isBusinessDay]
+      properties:
+        date: { $ref: "#/components/schemas/BusinessDate" }
+        isBusinessDay: { type: boolean }
+        note: { type: string, nullable: true }
+
+    OpeningBalanceInput:
+      type: object
+      required:
+        - productId
+        - effectiveBusinessDate
+        - openingCota
+        - openingUnitsOutstanding
+        - openingPostBatchEconomicNav
+      properties:
+        productId: { type: string }
+        effectiveBusinessDate: { $ref: "#/components/schemas/BusinessDate" }
+        openingCota: { $ref: "#/components/schemas/Decimal" }
+        openingUnitsOutstanding: { $ref: "#/components/schemas/Decimal" }
+        openingPostBatchEconomicNav: { $ref: "#/components/schemas/Decimal" }
+        openingFeePayable: { $ref: "#/components/schemas/Decimal" }
+        openingResidual: { $ref: "#/components/schemas/Decimal" }
+        openingCashByAccount:
+          type: array
+          items:
+            type: object
+            required: [accountName, amount]
+            properties:
+              accountName: { type: string }
+              amount: { $ref: "#/components/schemas/Decimal" }
+        openingAssetPositions:
+          type: array
+          items:
+            type: object
+            required: [ticker, quantity, avgCost]
+            properties:
+              ticker: { type: string }
+              quantity: { $ref: "#/components/schemas/Decimal" }
+              avgCost: { $ref: "#/components/schemas/Decimal" }
+        openingUserPositions:
+          type: array
+          items:
+            type: object
+            required: [fxPartnerUserId, unitsTotal]
+            properties:
+              fxPartnerUserId: { type: string }
+              unitsTotal: { $ref: "#/components/schemas/Decimal" }
+        notes: { type: string, nullable: true }
+
+    OpeningBalance:
+      type: object
+      required: [id, productId, effectiveBusinessDate, openingCota, openingUnitsOutstanding]
+      properties:
+        id: { type: string }
+        productId: { type: string }
+        effectiveBusinessDate: { $ref: "#/components/schemas/BusinessDate" }
+        openingCota: { $ref: "#/components/schemas/Decimal" }
+        openingUnitsOutstanding: { $ref: "#/components/schemas/Decimal" }
+        openingPostBatchEconomicNav: { $ref: "#/components/schemas/Decimal" }
+        openingFeePayable: { $ref: "#/components/schemas/Decimal" }
+        openingResidual: { $ref: "#/components/schemas/Decimal" }
+        notes: { type: string, nullable: true }
+
+    EventInput:
+      type: object
+      required: [productId, kind, source, externalEventId, fxPartnerUserId, receivedAtUtc]
+      properties:
+        productId: { type: string }
+        kind:
+          type: string
+          enum: [investment, redemption]
+        source: { type: string, default: "manual" }
+        externalEventId: { type: string }
+        transactionId: { type: string, nullable: true }
+        fxPartnerUserId: { type: string }
+        brlAmount:
+          $ref: "#/components/schemas/Decimal"
+          description: required for investments
+        units:
+          $ref: "#/components/schemas/Decimal"
+          description: required for redemptions
+        receivedAtUtc:
+          type: string
+          format: date-time
+          description: ISO-8601 UTC timestamp
+        rawPayload:
+          type: object
+          additionalProperties: true
+          nullable: true
+
+    FxPartnerEvent:
+      type: object
+      required:
+        - id
+        - productId
+        - kind
+        - source
+        - externalEventId
+        - fxPartnerUserId
+        - receivedAtUtc
+        - requestBusinessDate
+        - cotizationBusinessDate
+        - paymentBusinessDate
+        - status
+      properties:
+        id: { type: string }
+        productId: { type: string }
+        kind: { type: string }
+        source: { type: string }
+        externalEventId: { type: string }
+        transactionId: { type: string, nullable: true }
+        fxPartnerUserId: { type: string }
+        brlAmount: { $ref: "#/components/schemas/Decimal", nullable: true }
+        units: { $ref: "#/components/schemas/Decimal", nullable: true }
+        receivedAtUtc: { type: string, format: date-time }
+        requestBusinessDate: { $ref: "#/components/schemas/BusinessDate" }
+        cotizationBusinessDate: { $ref: "#/components/schemas/BusinessDate" }
+        paymentBusinessDate: { $ref: "#/components/schemas/BusinessDate" }
+        status: { type: string }
+
+    PriceInput:
+      type: object
+      required: [ticker, businessDate, closePrice]
+      properties:
+        ticker: { type: string }
+        businessDate: { $ref: "#/components/schemas/BusinessDate" }
+        closePrice: { $ref: "#/components/schemas/Decimal" }
+        source: { type: string, default: "manual" }
+
+    AssetPrice:
+      type: object
+      required: [id, ticker, businessDate, closePrice, source]
+      properties:
+        id: { type: string }
+        ticker: { type: string }
+        businessDate: { $ref: "#/components/schemas/BusinessDate" }
+        closePrice: { $ref: "#/components/schemas/Decimal" }
+        source: { type: string }
+
+    TradeInput:
+      type: object
+      required: [ticker, side, quantity, grossPrice, tradeBusinessDate]
+      properties:
+        ticker: { type: string }
+        side:
+          type: string
+          enum: [buy, sell]
+        quantity: { $ref: "#/components/schemas/Decimal" }
+        grossPrice:
+          $ref: "#/components/schemas/Decimal"
+          description: Unit price (per share/bond)
+        brokerage: { $ref: "#/components/schemas/Decimal" }
+        b3Fees: { $ref: "#/components/schemas/Decimal" }
+        emoluments: { $ref: "#/components/schemas/Decimal" }
+        taxes: { $ref: "#/components/schemas/Decimal" }
+        irrf: { $ref: "#/components/schemas/Decimal" }
+        tradeBusinessDate: { $ref: "#/components/schemas/BusinessDate" }
+        brokerageNoteRef: { type: string, nullable: true }
+        fundedByPendingInvestmentId:
+          type: string
+          nullable: true
+          description: If this trade was funded by a not-yet-cotized investment, link it here for explicit allocation.
+
+    Trade:
+      type: object
+      required: [id, ticker, side, quantity, grossPrice, tradeBusinessDate]
+      properties:
+        id: { type: string }
+        ticker: { type: string }
+        side: { type: string }
+        quantity: { $ref: "#/components/schemas/Decimal" }
+        grossPrice: { $ref: "#/components/schemas/Decimal" }
+        brokerage: { $ref: "#/components/schemas/Decimal" }
+        b3Fees: { $ref: "#/components/schemas/Decimal" }
+        emoluments: { $ref: "#/components/schemas/Decimal" }
+        taxes: { $ref: "#/components/schemas/Decimal" }
+        irrf: { $ref: "#/components/schemas/Decimal" }
+        tradeBusinessDate: { $ref: "#/components/schemas/BusinessDate" }
+        brokerageNoteRef: { type: string, nullable: true }
+        fundedByPendingInvestmentId: { type: string, nullable: true }
+
+    RunClosingInput:
+      type: object
+      required: [productId, businessDate]
+      properties:
+        productId: { type: string }
+        businessDate: { $ref: "#/components/schemas/BusinessDate" }
+        dryRun:
+          type: boolean
+          default: false
+        actor: { type: string, default: "system" }
+
+    ClosingBlockedResponse:
+      type: object
+      required: [status, blockingValidations]
+      properties:
+        status: { type: string, enum: [blocked] }
+        blockingValidations:
+          type: array
+          items:
+            type: object
+            required: [code, message]
+            properties:
+              code: { type: string }
+              message: { type: string }
+
+    ReconciliationLine:
+      type: object
+      required: [label, amount, includedInNav]
+      properties:
+        label: { type: string }
+        amount: { $ref: "#/components/schemas/Decimal" }
+        includedInNav: { type: boolean }
+        lineType: { type: string }
+        relatedEntityType: { type: string, nullable: true }
+        relatedEntityId: { type: string, nullable: true }
+
+    ClosingResult:
+      type: object
+      required:
+        - status
+        - businessDate
+        - productId
+        - engineVersion
+        - inputHash
+        - outputHash
+        - preBatchEconomicNav
+        - unitsOutstandingBeforeBatch
+        - officialCota
+        - postBatchEconomicNav
+        - unitsOutstandingAfterBatch
+        - feeProvisionToday
+        - batchInvestmentAmount
+        - batchUnitsIssued
+        - batchRedemptionAmount
+        - batchUnitsBurned
+        - redemptionsPayableCreated
+        - pendingInvestmentExclusionReleased
+        - reconciliation
+        - warnings
+        - blockingValidations
+        - persisted
+      properties:
+        status: { type: string, enum: [closed, dry_run, blocked] }
+        businessDate: { $ref: "#/components/schemas/BusinessDate" }
+        productId: { type: string }
+        engineVersion: { type: string }
+        inputHash: { type: string }
+        outputHash: { type: string }
+        preBatchEconomicNav: { $ref: "#/components/schemas/Decimal" }
+        unitsOutstandingBeforeBatch: { $ref: "#/components/schemas/Decimal" }
+        officialCota: { $ref: "#/components/schemas/Decimal" }
+        postBatchEconomicNav: { $ref: "#/components/schemas/Decimal" }
+        unitsOutstandingAfterBatch: { $ref: "#/components/schemas/Decimal" }
+        feeProvisionToday: { $ref: "#/components/schemas/Decimal" }
+        batchInvestmentAmount: { $ref: "#/components/schemas/Decimal" }
+        batchUnitsIssued: { $ref: "#/components/schemas/Decimal" }
+        batchRedemptionAmount: { $ref: "#/components/schemas/Decimal" }
+        batchUnitsBurned: { $ref: "#/components/schemas/Decimal" }
+        redemptionsPayableCreated: { $ref: "#/components/schemas/Decimal" }
+        pendingInvestmentExclusionReleased: { $ref: "#/components/schemas/Decimal" }
+        reconciliation:
+          type: array
+          items: { $ref: "#/components/schemas/ReconciliationLine" }
+        warnings:
+          type: array
+          items: { type: string }
+        blockingValidations:
+          type: array
+          items:
+            type: object
+            required: [code, message]
+            properties:
+              code: { type: string }
+              message: { type: string }
+        persisted: { type: boolean }
+
+    CotaHistoryEntry:
+      type: object
+      required: [businessDate, productId, cotaValue, unitsOutstandingAfterBatch]
+      properties:
+        businessDate: { $ref: "#/components/schemas/BusinessDate" }
+        productId: { type: string }
+        cotaValue: { $ref: "#/components/schemas/Decimal" }
+        unitsOutstandingAfterBatch: { $ref: "#/components/schemas/Decimal" }

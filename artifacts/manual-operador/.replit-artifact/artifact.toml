@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/manual-operador/"
+title = "Manual do Operador — BREY Backoffice"
+version = "1.0.0"
+id = "artifacts/manual-operador"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/manual-operador/" ]
+localPort = 25709
+
+[services.development]
+run = "pnpm --filter @workspace/manual-operador run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/manual-operador", "run", "build" ]
+publicDir = "artifacts/manual-operador/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25709"
+BASE_PATH = "/manual-operador/"
