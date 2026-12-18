@@ -34,11 +34,20 @@ financeiros nem representa operações reais.
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/api-server/` — API Express, regras operacionais, mock do FX Partner (`src/services/mockFxPartner.ts`) e seed (`src/scripts/seed-demo.ts`)
+- `artifacts/operator-ui/` — interface React/Vite do operador
+- `artifacts/manual-operador/` — manual operacional em React/Vite
+- `lib/calc/` — motor puro de cálculo de NAV, taxa, cota e lote de cotização
+- `lib/db/src/schema/` — fonte de verdade do schema PostgreSQL (Drizzle)
+- `lib/api-spec/openapi.yaml` — contrato OpenAPI usado para gerar `lib/api-zod` e `lib/api-client-react`
+- `docs/regras-de-negocio.md` e `docs/contrato-fx-partner.md` — regras financeiras e contrato do parceiro FX
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Cota oficial é sempre calculada sobre a posição fechada do dia útil em sequência cronológica; não há estimativa retroativa.
+- Movimentações de cotas (`unit_ledger`) e de caixa (`cash_movements`) são append-only; posições dos cotistas derivam do ledger.
+- O planejamento de liquidez (`liquidity_plans`) é operacional e não altera NAV, cota nem ledger de cotas.
+- O parceiro de câmbio (FX Partner) é isolado atrás de webhook HMAC, polling por API key e mock local em USDC na demo.
 
 ## Product
 
@@ -47,14 +56,7 @@ aporte e resgate, cota diária, fechamentos, posições, pagamentos, planejament
 de liquidez e conciliação. O manual separado explica os fluxos. O parceiro FX é
 simulado localmente e confirma operações em USDC fictício.
 
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Os testes da API usam o banco dedicado `heliumdb_test` (configurado em `artifacts/api-server/vitest.config.ts`) para não sobrescrever os dados da demo.
+- Após alterações em `lib/*`, rode `pnpm run typecheck` na raiz para atualizar as declarações TypeScript dos pacotes compostos.
