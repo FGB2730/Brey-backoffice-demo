@@ -2,7 +2,7 @@
 
 > **Public demo with fictitious data.** BREY is an independent project of mine that ran as a closed beta with the partners' own money. This copy has made-up members, amounts and positions, and the FX partner is replaced by a local mock that follows the same contract.
 
-**Live demo:** `<demo-url>` · the demo login is shown on the login page.
+**Live demo:** available on request, just send me a message on [LinkedIn](https://www.linkedin.com/in/fernandagaranhani). To run it locally, see "Run it" below; the demo login is shown on the login page.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -50,7 +50,7 @@ See `replit.md` for the dev commands. `pnpm run demo:reset` recreates the demo d
 
 ## Resumo em português
 
-Back office de investimento cross-border, um projeto independente que rodou em beta fechado com capital dos próprios sócios. Defini o produto e construí com Replit Agent a cotização, os aportes e resgates, as obrigações de pagamento e o planejamento de liquidez. Com o parceiro de câmbio, defini o contrato de API e o fluxo, com cotização em D+1 e pagamento em D+2, e validei em produção o primeiro aporte e o primeiro resgate reais. Esta cópia é pública, com dados fictícios e o parceiro substituído por um mock.
+Back office de investimento cross-border, um projeto independente que rodou em beta fechado com capital dos próprios sócios. Defini o produto e construí com Replit Agent a cotização, os aportes e resgates, as obrigações de pagamento e o planejamento de liquidez. Com o parceiro de câmbio, defini o contrato de API e o fluxo, com cotização em D+1 e pagamento em D+2, e validei em produção o primeiro aporte e o primeiro resgate reais. Esta cópia é pública, com dados fictícios e o parceiro substituído por um mock. A demo ao vivo está disponível sob pedido pelo LinkedIn.
 
 ---
 
